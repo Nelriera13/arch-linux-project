@@ -10,6 +10,8 @@
 ![KVM](https://img.shields.io/badge/KVM%2FQEMU-libvirt_+_virt--manager-FF6600?logo=qemu&logoColor=white)
 ![Debian](https://img.shields.io/badge/Debian-12_(VM_de_ensayo)-A81D33?logo=debian&logoColor=white)
 ![UFW](https://img.shields.io/badge/Firewall-UFW-455A64)
+![Windows Server](https://img.shields.io/badge/Windows_Server_2022-Active_Directory-0078D4?logo=windows&logoColor=white)
+![PowerShell](https://img.shields.io/badge/PowerShell-AD_+_GPO-5391FE?logo=powershell&logoColor=white)
 
 ---
 
@@ -72,6 +74,7 @@ nvme0n1  (GPT)
 | 4 | [GRUB y dual boot](docs/04-grub-dual-boot.md) | GRUB en la EFI compartida y menú personalizado con Windows 11 por defecto |
 | 5 | [Post-instalación y escritorio](docs/05-post-instalacion-y-kde.md) | Red, hora entre sistemas, zram, gráficos, sonido, KDE Plasma, cortafuegos |
 | 6 | [Laboratorio KVM](docs/06-laboratorio-kvm.md) | libvirt, virt-manager, VM Debian 12 de ensayo, SSH e instantáneas |
+| 7 | [Laboratorio de Active Directory](docs/07-laboratorio-active-directory.md) | Windows Server 2022 como controlador de dominio (DNS, DHCP), usuarios desde CSV con PowerShell, cliente Windows 11 unido, carpetas compartidas y GPOs |
 
 ---
 
@@ -84,6 +87,8 @@ nvme0n1  (GPT)
 - **Cuenta bloqueada tras 3 intentos fallidos de login.** Es `pam_faillock`. Se desbloqueó desde root con `faillock --user <usuario> --reset`.
 - **Menú de GRUB con 9 entradas confusas.** Se dejó en tres: **Arch Linux**, sus opciones avanzadas (rescate) y una entrada propia **"Windows 11"**, que es la opción por defecto con 10 s de espera. Se desactivó `os-prober` y se quitaron los atajos de arranque por USB, DVD y red.
 - **Las VMs no recibían IP ni salían a internet.** El cortafuegos UFW del anfitrión bloqueaba el DHCP/DNS de `virbr0` y el reenvío. Se añadieron reglas de entrada y de *route* para `virbr0`.
+- **El cliente Windows 11 entraba en bucle de "reparación automática" tras unirse al dominio, y restaurar la instantánea no lo arreglaba.** Descartadas una a una las causas habituales desde la consola de recuperación (BCD, BitLocker, actualización pendiente, minidumps, `chkdsk`, actualizaciones del anfitrión). La causa era **Credential Guard/VBS**, que Windows 11 Enterprise activa solo al entrar en un dominio: intenta arrancar un hipervisor anidado que falla en KVM, y su configuración queda en la **memoria UEFI de la VM**, que las instantáneas no guardan. Se arregló con `virsh start --reset-nvram`, desactivando VBS en el registro y ocultando `vmx` a la VM.
+- **Usuarios de AD creados deshabilitados y "la cuenta ya existe" al repetir.** La contraseña no cumplía la directiva del dominio (longitud, complejidad, sin el nombre de la cuenta). `New-ADUser` crea la cuenta igualmente, pero deshabilitada. Se arregló con `Set-ADAccountPassword -Reset` + `Enable-ADAccount`.
 
 ---
 
@@ -93,7 +98,8 @@ nvme0n1  (GPT)
 - **Windows:** BitLocker, diario USN, MFT, archivo de paginación, hibernación, puntos de restauración, visor de eventos y registro.
 - **Arranque:** GRUB (`grub-install`, `grub-mkconfig`, `/etc/grub.d/40_custom`, `chainloader`), convivencia con Windows Boot Manager.
 - **Redes:** `iwctl`, NetworkManager (`nmcli`), DHCP/DNS de libvirt, NAT, UFW con reglas de *routing*.
-- **Virtualización:** KVM/QEMU, libvirt (`virsh`), virt-manager, redes virtuales e instantáneas.
+- **Virtualización:** KVM/QEMU, libvirt (`virsh`), virt-manager, redes virtuales e instantáneas, UEFI/OVMF, TPM virtual (`swtpm`).
+- **Active Directory:** Windows Server 2022 (AD DS, DNS con reenviador y zona inversa, DHCP), OUs, grupos, alta masiva de usuarios desde CSV con PowerShell, unión de equipos al dominio, carpetas compartidas (permisos de recurso + NTFS) y GPOs (plantillas administrativas y preferencias), `gpresult`.
 - **Diagnóstico:** aislar el fallo por capas (gateway → IP → DNS) antes de tocar nada.
 
 ---
@@ -109,13 +115,14 @@ nvme0n1  (GPT)
 - [x] zram como swap, drivers gráficos, PipeWire y Bluetooth.
 - [x] Cortafuegos UFW.
 - [x] Laboratorio KVM: VM Debian 12 i386 (réplica del servidor en producción) con acceso SSH e instantánea `base-limpia`.
+- [x] Laboratorio de **Active Directory**: dominio `asir.lan` con Windows Server 2022, cliente Windows 11 unido al dominio, usuarios desde CSV, carpetas compartidas y GPOs.
 
 ### Próximos Pasos
 
 - [ ] Copias del sistema con Timeshift.
 - [ ] Mantenimiento automático: `paccache.timer` y `fstrim.timer`.
 - [ ] Hora entre sistemas en UTC (`RealTimeIsUniversal` en Windows).
-- [ ] Laboratorio de **Active Directory**: Windows Server + cliente Windows unido al dominio, GPOs y carpetas compartidas.
+- [ ] Active Directory, siguiente nivel: más GPOs (restricciones, despliegue de software), delegación de permisos y un cliente Linux en el dominio (`realmd`/`SSSD`).
 - [ ] Red de laboratorio con **OPNsense** (VLANs, reglas de firewall).
 - [ ] **Docker Compose** y **Ansible** contra la VM de ensayo.
 - [ ] Análisis de red con Wireshark, `tcpdump` y `nmap`.
@@ -128,6 +135,7 @@ nvme0n1  (GPT)
 |---|---|
 | 2026-12-15 | Dual boot Windows 11 + Arch Linux terminado (capítulos 1–5). |
 | 2026-12-16 | Laboratorio KVM con la VM Debian 12 de ensayo (capítulo 6). |
+| 2026-12-20 | Laboratorio de Active Directory: dominio, usuarios, cliente Windows 11, carpetas compartidas y GPOs (capítulo 7). |
 
 ---
 

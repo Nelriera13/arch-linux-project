@@ -1,6 +1,6 @@
 # 6. Laboratorio de Virtualización con KVM
 
-[⬅️ Anterior: Post-instalación y escritorio](05-post-instalacion-y-kde.md) · [Índice](../README.md)
+[⬅️ Anterior: Post-instalación y escritorio](05-post-instalacion-y-kde.md) · [Índice](../README.md) · [Siguiente: Active Directory ➡️](07-laboratorio-active-directory.md)
 
 **Objetivo:** montar un laboratorio de máquinas virtuales y crear una VM que replique mi servidor doméstico en producción (Debian 12, 32 bits, 1 GB de RAM) para **ensayar cambios antes de aplicarlos en el servidor real**.
 
@@ -162,4 +162,4 @@ Cada VM de Windows ocupa 30–40 GB de disco: vigilar `df -h` en la partición d
 
 ---
 
-[⬅️ Anterior: Post-instalación y escritorio](05-post-instalacion-y-kde.md) · [Índice](../README.md)
+[⬅️ Anterior: Post-instalación y escritorio](05-post-instalacion-y-kde.md) · [Índice](../README.md) · [Siguiente: Active Directory ➡️](07-laboratorio-active-directory.md)
