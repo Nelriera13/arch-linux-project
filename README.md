@@ -116,12 +116,10 @@ nvme0n1  (GPT)
 - [x] Cortafuegos UFW.
 - [x] Laboratorio KVM: VM Debian 12 i386 (réplica del servidor en producción) con acceso SSH e instantánea `base-limpia`.
 - [x] Laboratorio de **Active Directory**: dominio `asir.lan` con Windows Server 2022, cliente Windows 11 unido al dominio, usuarios desde CSV, carpetas compartidas y GPOs.
+- [x] Mantenimiento: copias con Timeshift, `paccache.timer`, `fstrim.timer` y hora en UTC en los dos sistemas.
 
 ### Próximos Pasos
 
-- [ ] Copias del sistema con Timeshift.
-- [ ] Mantenimiento automático: `paccache.timer` y `fstrim.timer`.
-- [ ] Hora entre sistemas en UTC (`RealTimeIsUniversal` en Windows).
 - [ ] Active Directory, siguiente nivel: más GPOs (restricciones, despliegue de software), delegación de permisos y un cliente Linux en el dominio (`realmd`/`SSSD`).
 - [ ] Red de laboratorio con **OPNsense** (VLANs, reglas de firewall).
 - [ ] **Docker Compose** y **Ansible** contra la VM de ensayo.
@@ -136,6 +134,7 @@ nvme0n1  (GPT)
 | 2026-12-15 | Dual boot Windows 11 + Arch Linux terminado (capítulos 1–5). |
 | 2026-12-16 | Laboratorio KVM con la VM Debian 12 de ensayo (capítulo 6). |
 | 2026-12-20 | Laboratorio de Active Directory: dominio, usuarios, cliente Windows 11, carpetas compartidas y GPOs (capítulo 7). |
+| 2026-12-22 | Mantenimiento: Timeshift, limpieza automática y hora en UTC (capítulo 5). |
 
 ---
 

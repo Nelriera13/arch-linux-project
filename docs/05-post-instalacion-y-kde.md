@@ -53,12 +53,20 @@ Windows guarda la hora de la BIOS en hora local y Linux en UTC, así que uno de 
 
 | Opción | Cómo | Estado |
 |---|---|---|
-| A. Linux en hora local | `sudo timedatectl set-local-rtc 1` | ✅ Aplicada |
-| B. Windows en UTC (la recomendada por la wiki de Arch) | `set-local-rtc 0` en Arch + `RealTimeIsUniversal = 1` en Windows | ⏳ Pendiente |
+| A. Linux en hora local | `sudo timedatectl set-local-rtc 1` | Usada al principio, sustituida por la B |
+| B. Windows en UTC (la recomendada por la wiki de Arch) | `set-local-rtc 0` en Arch + `RealTimeIsUniversal = 1` en Windows | ✅ Aplicada |
 
 `set-local-rtc 1` muestra un aviso (*"this mode cannot be fully supported…"*). Es normal: con los cambios de horario verano/invierno puede descuadrarse una hora hasta que se sincroniza por NTP.
 
-Opción B, en Windows (PowerShell como administrador):
+Opción B. En Arch:
+
+```bash
+sudo timedatectl set-local-rtc 0
+sudo timedatectl set-ntp true
+timedatectl        # RTC in local TZ: no · RTC time va en UTC
+```
+
+En Windows (PowerShell como administrador), y reiniciar:
 
 ```powershell
 New-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\TimeZoneInformation RealTimeIsUniversal -Value 1 -PropertyType DWord -Force
@@ -135,10 +143,41 @@ sudo ufw enable
 sudo ufw status verbose     # Status: active · deny (incoming) · allow (outgoing)
 ```
 
-## 5.9 Mantenimiento (pendiente)
+## 5.9 Mantenimiento
 
-- [ ] **Timeshift** (modo RSYNC, semanal, 3 copias) para volver atrás si una actualización rompe el sistema.
-- [ ] `pacman-contrib` → `sudo systemctl enable --now paccache.timer fstrim.timer` (limpia la caché de paquetes y mantiene el SSD).
+### Copias del sistema con Timeshift
+
+```bash
+sudo pacman -S timeshift cronie
+sudo systemctl enable --now cronie     # Timeshift usa cron para las copias programadas
+```
+
+| Ajuste | Valor |
+|---|---|
+| Tipo | **RSYNC** (BTRFS solo sirve si el sistema está en btrfs) |
+| Programación | 3 diarias + 2 semanales |
+| `/home` | Excluido |
+| Filtros (excluir) | `/var/lib/libvirt/images/**` y `/var/cache/pacman/pkg/**` |
+
+Sin excluir los discos de las VMs, cada copia arrastraría más de 60 GB. Con los filtros, la primera ocupa 16 GB.
+
+```bash
+sudo timeshift --list
+sudo du -sh /timeshift
+```
+
+> ⚠️ Las copias están en el **mismo disco**: sirven para deshacer una actualización rota, no si se estropea el SSD.
+
+### Limpieza de paquetes y SSD
+
+```bash
+sudo pacman -S --needed pacman-contrib
+sudo systemctl enable --now paccache.timer fstrim.timer
+systemctl list-timers | grep -E "paccache|fstrim"
+```
+
+`paccache` conserva las 3 últimas versiones de cada paquete. En una instalación reciente responde *"no candidate packages found for pruning"*: aún no hay nada que borrar.
+
 - Hábito: `sudo pacman -Syu` **una vez por semana**, mirando antes https://archlinux.org/news/.
 
 ---
